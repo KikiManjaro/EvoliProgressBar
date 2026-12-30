@@ -30,5 +30,10 @@ jobs:
           echo "plugin.xml exists"
           grep -q "<id>manjaro.epb</id>" resources/META-INF/plugin.xml && echo "plugin id ok"
           grep -q "<idea-version" resources/META-INF/plugin.xml && echo "idea-version ok"
+      - name: Test pure settings logic
+        run: |
+          mkdir -p /tmp/test-classes
+          javac -source 17 -target 17 -d /tmp/test-classes src/EvoliSettings.java test/EvoliSettingsTest.java
+          java -cp /tmp/test-classes EvoliSettingsTest
       - name: Verify resources
         run: ls -lh resources/*.gif resources/*.png 2>&1 | head -n 20

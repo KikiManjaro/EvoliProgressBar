@@ -2,7 +2,6 @@ import com.intellij.openapi.ui.GraphicsConfig;
 import com.intellij.ui.Gray;
 import com.intellij.ui.JBColor;
 import com.intellij.ui.scale.JBUIScale;
-import com.intellij.util.ArrayUtil;
 import com.intellij.util.ui.GraphicsUtil;
 import com.intellij.util.ui.JBUI;
 import com.intellij.util.ui.UIUtil;
@@ -29,6 +28,8 @@ public class ProgressBarUi extends BasicProgressBarUI {
     Icon[] iconList;
     Icon[] reverseIconList;
     BufferedImage bi = null;
+    private final Random random = new Random();
+    private int evolutionIndex;
 
     public ProgressBarUi() {
         try {
@@ -40,8 +41,10 @@ public class ProgressBarUi extends BasicProgressBarUI {
 
         reverseIconList = new Icon[]{Icons.RICON3, Icons.RICON5, Icons.RICON7, Icons.RICON9, Icons.RICON11, Icons.RICON13, Icons.RICON15};
 
-        selectedIcon = getRandomOddIcon();
-        selectedReverseIcon = getRandomEvenIcon();
+        EvoliSettings settings = EvoliSettingsState.getInstance().getSettings();
+        evolutionIndex = settings.pickIndex(random, -1);
+        selectedIcon = iconList[evolutionIndex];
+        selectedReverseIcon = reverseIconList[evolutionIndex];
     }
 
     @SuppressWarnings({"MethodOverridesStaticMethodOfSuperclass", "UnusedDeclaration"})
@@ -82,6 +85,7 @@ public class ProgressBarUi extends BasicProgressBarUI {
             return;
         }
         Graphics2D g = (Graphics2D) g2d;
+        EvoliSettings settings = EvoliSettingsState.getInstance().getSettings();
 
         Insets b = progressBar.getInsets(); // area for border
         int barRectWidth = progressBar.getWidth() - (b.right + b.left);
@@ -108,13 +112,13 @@ public class ProgressBarUi extends BasicProgressBarUI {
         final float R2 = JBUIScale.scale(9f);
         final Area containingRoundRect = new Area(new RoundRectangle2D.Float(1f, 1f, w - 2f, h - 2f, R, R));
         g.fill(containingRoundRect);
-        offset = (offset + 1) % getPeriodLength();
-        offset2 += velocity;
-        if (offset2 <= 2) {
-            offset2 = 2;
+        offset = settings.nextOffset(offset, getPeriodLength());
+        int minX = 2;
+        int maxX = Math.max(minX, w - JBUIScale.scale(15));
+        offset2 = settings.stepPosition(offset2, velocity, minX, maxX);
+        if (offset2 <= minX) {
             velocity = 1;
-        } else if (offset2 >= w - JBUIScale.scale(15)) {
-            offset2 = w - JBUIScale.scale(15);
+        } else if (offset2 >= maxX) {
             velocity = -1;
         }
         Area area = new Area(new Rectangle2D.Float(0, 0, w, h));
@@ -131,17 +135,21 @@ public class ProgressBarUi extends BasicProgressBarUI {
             g.fill(area);
         }
 
-        Icon scaledIcon = selectedIcon;
+        Icon scaledIcon;
         if (velocity > 0) {
             if (isReverse) {
-                selectedIcon = getRandomOddIconExcept(scaledIcon);
+                evolutionIndex = settings.pickIndex(random, evolutionIndex);
             }
+            selectedIcon = iconList[evolutionIndex];
+            selectedReverseIcon = reverseIconList[evolutionIndex];
             scaledIcon = selectedIcon;
             isReverse = false;
         } else {
             if (!isReverse) {
-                selectedReverseIcon = getRandomEvenIconExcept(scaledIcon);
+                evolutionIndex = settings.pickIndex(random, evolutionIndex);
             }
+            selectedIcon = iconList[evolutionIndex];
+            selectedReverseIcon = reverseIconList[evolutionIndex];
             scaledIcon = selectedReverseIcon;
             isReverse = true;
         }
@@ -272,38 +280,6 @@ public class ProgressBarUi extends BasicProgressBarUI {
 
     private static boolean isEven(int value) {
         return value % 2 == 0;
-    }
-
-    private Icon getRandomOddIcon() {
-        return getIconFromList(iconList);
-    }
-
-    private Icon getRandomOddIconExcept(Icon icon) {
-        Icon toReturn = null;
-        int oldIndex = ArrayUtil.indexOf(reverseIconList, icon);
-        while (toReturn == null || ArrayUtil.indexOf(iconList, toReturn) == oldIndex) {
-            toReturn = getIconFromList(iconList);
-        }
-        return toReturn;
-    }
-
-    private Icon getRandomEvenIcon() {
-        return getIconFromList(reverseIconList);
-    }
-
-    private Icon getRandomEvenIconExcept(Icon icon) {
-        Icon toReturn = null;
-        int oldIndex = ArrayUtil.indexOf(iconList, icon);
-        while (toReturn == null || ArrayUtil.indexOf(reverseIconList, toReturn) == oldIndex) {
-            toReturn = getIconFromList(reverseIconList);
-        }
-        return toReturn;
-    }
-
-    private Icon getIconFromList(Icon[] icons) {
-        Random r = new Random();
-        int i = r.nextInt(icons.length);
-        return icons[i];
     }
 }
 
