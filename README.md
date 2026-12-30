@@ -15,6 +15,15 @@ An IntelliJ Platform plugin that replaces the default progress bar with a runnin
 - Determinate: Eevee runs across the filled portion with a grass texture.
 - Indeterminate: a random Eeveelution bounces back and forth.
 
+## Settings
+
+Open **Settings > Tools > Eevee Progress Bar** to configure the indeterminate animation:
+
+- **Indeterminate evolution**: Random (default) or a fixed Eeveelution (Vaporeon, Jolteon, Flareon, Espeon, Umbreon, Leafeon, Glaceon).
+- **Scroll speed**: 1 (default) to 4, in pixels per animation tick.
+
+Both values are persisted in `EvoliProgressBarSettings.xml`; unknown or out-of-range values are repaired on load.
+
 ## Installation
 
 ### From JetBrains Marketplace (recommended)
@@ -43,7 +52,12 @@ See `resources/META-INF/plugin.xml` for the `idea-version` declaration.
 src/
   ProgressBarUi.java                 # Custom BasicProgressBarUI
   Icons.java                         # Eeveelution GIF icons
+  EvoliSettings.java                 # Pure selection and speed logic (no IDE imports)
+  EvoliSettingsState.java            # Persisted settings service
+  EvoliSettingsConfigurable.java     # Settings > Tools page
   ProgressBarLafManagerListener.java # LafManager hook
+test/
+  EvoliSettingsTest.java             # Dependency-free tests for EvoliSettings
 resources/
   *.gif / grass.png                  # Sprites
   META-INF/plugin.xml

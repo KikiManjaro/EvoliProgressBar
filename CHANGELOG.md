@@ -3,6 +3,10 @@
 All notable changes to EvoliProgressBar will be documented here.
 
 ## [Unreleased]
+### Added
+- Settings page (`Settings > Tools > Eevee Progress Bar`) to pin the indeterminate Eeveelution or keep it random, and to set the scroll speed from 1 to 4, persisted in `EvoliProgressBarSettings.xml`
+- Pure `EvoliSettings` selection and speed logic with dependency-free tests run in CI
+
 ### Changed
 - README expanded with demo, installation, compatibility and project structure
 - CHANGELOG added (this file)

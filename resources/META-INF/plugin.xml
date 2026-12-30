@@ -10,6 +10,8 @@
       It display a running Eevee for the basic bar and random eeveelution for the indeterminate one.
       <br>
       <br>
+      You can pin the indeterminate Eeveelution (or keep it random) and adjust its scroll speed in <em>Settings &gt; Tools &gt; Eevee Progress Bar</em>.
+      <br>
       DETERMINATE:
       <br>
       <img src="https://i.imgur.com/EZUatq6.gif" title="EeveeDeterminateBar" />
@@ -38,6 +40,8 @@
 
     <extensions defaultExtensionNs="com.intellij">
         <!-- Add your extensions here -->
+        <applicationService serviceImplementation="EvoliSettingsState"/>
+        <applicationConfigurable parentId="tools" instance="EvoliSettingsConfigurable" displayName="Eevee Progress Bar"/>
     </extensions>
 
     <actions>
